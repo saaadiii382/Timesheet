@@ -1,0 +1,17 @@
+import mongoose from 'mongoose';
+const { Schema, model } = mongoose;
+const base = { organization: { type: Schema.Types.ObjectId, ref: 'Organization', required: true, index: true } };
+const orgSchema = new Schema({ name: { type: String, required: true, trim: true }, plan: { type: String, enum: ['Free','Team','Business'], default: 'Free' } }, { timestamps: true });
+const userSchema = new Schema({ name: { type: String, required: true }, email: { type: String, required: true, lowercase: true, unique: true }, password: { type: String, required: true, select: false }, role: { type: String, enum: ['admin','manager','employee'], default: 'employee' }, ...base }, { timestamps: true });
+const projectSchema = new Schema({ ...base, name: { type: String, required: true }, client: String, description: String, status: { type: String, enum: ['Active','Archived'], default: 'Active' }, budgetHours: { type: Number, default: 0 }, members: [{ type: Schema.Types.ObjectId, ref: 'User' }] }, { timestamps: true });
+const entrySchema = new Schema({ ...base, user: { type: Schema.Types.ObjectId, ref: 'User', required: true }, project: { type: Schema.Types.ObjectId, ref: 'Project', required: true }, date: { type: Date, required: true }, startTime: String, endTime: String, durationMinutes: { type: Number, required: true, min: 1 }, description: { type: String, default: '' }, billable: { type: Boolean, default: true }, status: { type: String, enum: ['Draft','Submitted','Approved','Rejected'], default: 'Draft' } }, { timestamps: true });
+const timesheetSchema = new Schema({ ...base, user: { type: Schema.Types.ObjectId, ref: 'User', required: true }, weekStart: { type: Date, required: true }, status: { type: String, enum: ['Draft','Submitted','Approved','Rejected'], default: 'Draft' }, managerComment: String, reviewedBy: { type: Schema.Types.ObjectId, ref: 'User' }, reviewedAt: Date }, { timestamps: true });
+const notificationSchema = new Schema({ ...base, user: { type: Schema.Types.ObjectId, ref: 'User', required: true }, title: String, message: String, read: { type: Boolean, default: false } }, { timestamps: true });
+const auditSchema = new Schema({ ...base, actor: { type: Schema.Types.ObjectId, ref: 'User' }, action: String, targetType: String, targetId: String, details: Schema.Types.Mixed }, { timestamps: true });
+export const Organization = model('Organization', orgSchema);
+export const User = model('User', userSchema);
+export const Project = model('Project', projectSchema);
+export const TimeEntry = model('TimeEntry', entrySchema);
+export const Timesheet = model('Timesheet', timesheetSchema);
+export const Notification = model('Notification', notificationSchema);
+export const AuditLog = model('AuditLog', auditSchema);
