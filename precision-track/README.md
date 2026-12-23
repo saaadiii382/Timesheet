@@ -74,3 +74,4 @@ npm run dev --prefix client
 - `GET /api/audit`, `PATCH /api/organization`
 
 All routes except health and auth endpoints require `Authorization: Bearer <token>`.
+Precision Track is a web-based project management system designed to track projects, manage tasks, and monitor team activities.
